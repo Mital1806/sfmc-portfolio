@@ -93,8 +93,8 @@
 
   .journey{ margin-top:80px; position:relative; }
   .journey-track{
-    position:relative; display:flex; justify-content:space-between; align-items:center;
-    padding:0 6px;
+    position:relative; display:flex; align-items:center;
+    padding:0 6px; height:14px;
   }
   .journey-track::before{
     content:''; position:absolute; top:50%; left:0; right:0; height:2px;
@@ -113,17 +113,28 @@
     95%{ opacity:1; }
     100%{ left:100%; opacity:0; }
   }
-  .node{
-    position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:10px;
-    background:var(--bg); padding:0 10px;
-  }
+  .dot-col{ flex:1; display:flex; justify-content:center; align-items:center; }
   .node-dot{
-    width:14px; height:14px; border-radius:50%; background:var(--surface-2);
-    border:2px solid var(--line);
+    position:relative; z-index:1; width:14px; height:14px; border-radius:50%;
+    background:var(--surface-2); border:2px solid var(--line);
   }
-  .node.active .node-dot{ background:var(--gold); border-color:var(--gold); }
-  .node-label{ font-family:'JetBrains Mono', monospace; font-size:0.72rem; color:var(--text-muted); text-align:center; }
-  @media (max-width:640px){ .node-label{ display:none; } }
+  .node-dot.active{ background:var(--gold); border-color:var(--gold); }
+  .journey-labels{ display:flex; padding:0 6px; margin-top:12px; }
+  .node-label{
+    flex:1; font-family:'JetBrains Mono', monospace; font-size:0.72rem; color:var(--text-muted);
+    text-align:center; white-space:nowrap;
+  }
+  @media (max-width:640px){
+    .journey-track, .journey-labels{ padding:0 2px; }
+    .node-dot{ width:11px; height:11px; }
+    .node-label{
+      font-size:0.52rem; letter-spacing:-0.01em; white-space:normal;
+      max-width:52px; line-height:1.15; margin:0 auto;
+    }
+  }
+  @media (max-width:380px){
+    .node-label{ font-size:0.46rem; max-width:44px; }
+  }
 
   section{ padding:88px 0; border-top:1px solid var(--line); }
   .section-head{ margin-bottom:48px; }
@@ -367,11 +378,18 @@
     <div class="journey">
       <div class="journey-track">
         <div class="pulse"></div>
-        <div class="node active"><div class="node-dot"></div><div class="node-label">SEGMENT</div></div>
-        <div class="node active"><div class="node-dot"></div><div class="node-label">BUILD</div></div>
-        <div class="node active"><div class="node-dot"></div><div class="node-label">AUTOMATE</div></div>
-        <div class="node active"><div class="node-dot"></div><div class="node-label">PERSONALIZE</div></div>
-        <div class="node"><div class="node-dot"></div><div class="node-label">DEPLOY</div></div>
+        <div class="dot-col"><div class="node-dot active"></div></div>
+        <div class="dot-col"><div class="node-dot active"></div></div>
+        <div class="dot-col"><div class="node-dot active"></div></div>
+        <div class="dot-col"><div class="node-dot active"></div></div>
+        <div class="dot-col"><div class="node-dot"></div></div>
+      </div>
+      <div class="journey-labels">
+        <div class="node-label">SEGMENT</div>
+        <div class="node-label">BUILD</div>
+        <div class="node-label">AUTOMATE</div>
+        <div class="node-label">PERSONALIZE</div>
+        <div class="node-label">DEPLOY</div>
       </div>
     </div>
   </div>
