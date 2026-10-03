@@ -6,6 +6,7 @@
 <title>Mital Kanjani — Salesforce Marketing Cloud Specialist</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>document.documentElement.className+=' js'</script>
 <style>
   :root{
     --bg: #0B1120;
@@ -339,9 +340,71 @@
   }
 
   a:focus-visible, button:focus-visible{ outline:2px solid var(--coral); outline-offset:3px; }
+
+  /* ===== Salesforce-style layer: mascots, clouds, scroll + mouse animation ===== */
+  .progress{ position:fixed; top:0; left:0; height:3px; width:100%; z-index:200; transform-origin:0 50%; transform:scaleX(0);
+    background:linear-gradient(90deg,var(--coral),#7fd8ff,var(--gold)); }
+  .cursor-glow{ position:fixed; top:0; left:0; width:400px; height:400px; pointer-events:none; z-index:0; opacity:0;
+    background:radial-gradient(circle, rgba(0,161,224,0.08), transparent 60%); transition:opacity .4s; will-change:transform; }
+  .cursor-glow.on{ opacity:1; }
+  .spark{ position:fixed; z-index:300; pointer-events:none; font-size:12px; color:var(--gold); animation:spark .8s ease-out forwards; }
+  @keyframes spark{ to{ transform:translate(var(--dx),var(--dy)) scale(.2) rotate(120deg); opacity:0; } }
+
+  .js .reveal{ opacity:0; transform:translateY(28px); transition:opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+  .js .reveal.in{ opacity:1; transform:none; }
+
+  .navlinks a{ position:relative; transition:color .2s; }
+  .navlinks a::after{ content:''; position:absolute; left:0; right:0; bottom:-6px; height:2px; background:var(--coral);
+    transform:scaleX(0); transition:transform .25s; }
+  .navlinks a.active{ color:var(--text); }
+  .navlinks a.active::after{ transform:scaleX(1); }
+
+  .hero h1 em{ background:linear-gradient(90deg,#00A1E0,#8fe0ff,#00A1E0); background-size:200% 100%;
+    -webkit-background-clip:text; background-clip:text; color:transparent; animation:shine 5s linear infinite; }
+  @keyframes shine{ to{ background-position:-200% 0; } }
+
+  .hero-mascots{ position:absolute; top:60px; right:max(32px, calc((100vw - 1120px)/2 + 32px)); width:380px; height:400px; z-index:2; }
+  .px{ position:absolute; will-change:transform; }
+  .cloud svg{ display:block; width:100%; fill:rgba(0,161,224,0.10); stroke:rgba(0,161,224,0.35); stroke-width:1.5; animation:drift 9s ease-in-out infinite; }
+  @keyframes drift{ 50%{ transform:translateX(26px); } }
+  .mascot .float{ position:relative; animation:floaty 5s ease-in-out infinite; cursor:pointer; }
+  .mascot.m2 .float{ animation-delay:-1.6s; } .mascot.m3 .float{ animation-delay:-3.2s; }
+  @keyframes floaty{ 50%{ transform:translateY(-12px); } }
+  .mascot svg, .card-mascot svg, .contact-mascots svg{ width:100%; height:auto; display:block; filter:drop-shadow(0 10px 16px rgba(0,0,0,.35)); }
+  .mascot:hover svg{ animation:hop .5s ease; }
+  @keyframes hop{ 40%{ transform:translateY(-10px) rotate(-5deg) scale(1.05); } }
+  .bubble{ position:absolute; bottom:100%; left:50%; transform:translate(-50%,6px) scale(.9); background:var(--text); color:#0B1120;
+    font:600 .72rem 'Inter',sans-serif; padding:7px 11px; border-radius:11px; white-space:nowrap; opacity:0; pointer-events:none;
+    transition:opacity .2s, transform .2s; }
+  .bubble::after{ content:''; position:absolute; top:100%; left:50%; margin-left:-5px; border:5px solid transparent; border-top-color:var(--text); }
+  .mascot:hover .bubble{ opacity:1; transform:translate(-50%,-6px) scale(1); }
+  .twinkle{ animation:twinkle 1.8s ease-in-out infinite; transform-origin:center; transform-box:fill-box; }
+  @keyframes twinkle{ 50%{ opacity:.3; transform:scale(.6); } }
+  @media (max-width:1000px){ .hero-mascots{ display:none; } }
+
+  .card-mascot{ position:absolute; top:12px; right:12px; width:46px; transition:transform .3s; }
+  .tilt:hover .card-mascot{ transform:rotate(-8deg) scale(1.12); }
+  .contact-mascots{ display:flex; justify-content:center; gap:22px; margin-bottom:22px; }
+  .contact-mascots span{ width:74px; transition:transform .3s; }
+  .contact-mascots span:hover{ transform:translateY(-8px) rotate(-5deg); }
+
+  .tilt{ position:relative; transform-style:preserve-3d; }
+  .tilt::after{ content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity .25s;
+    background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%), rgba(0,161,224,0.16), transparent 45%); }
+  .tilt:hover::after{ opacity:1; }
+  .btn{ will-change:transform; }
+  .foot-note{ margin-top:6px; font-size:0.72rem; opacity:.7; }
+
+  @media (prefers-reduced-motion: reduce){
+    .cloud svg, .mascot .float, .hero h1 em, .twinkle{ animation:none; }
+    .hero h1 em{ color:var(--coral); background:none; }
+  }
+
 </style>
 </head>
 <body>
+<div class="progress" id="progress"></div>
+<div class="cursor-glow" id="glow"></div>
 <div class="bg-grid"></div>
 
 <nav>
@@ -362,6 +425,14 @@
 </nav>
 
 <header class="hero">
+  <div class="hero-mascots" aria-hidden="true">
+    <div class="px cloud" data-depth="-10" style="left:0;top:10px;width:150px"><svg viewBox="0 0 120 60"><path d="M25 52C8 52 6 30 24 28 24 12 48 6 58 20 66 8 92 12 92 30 110 30 112 52 94 52Z"/></svg></div>
+    <div class="px cloud" data-depth="-18" style="left:250px;top:200px;width:120px"><svg viewBox="0 0 120 60"><path d="M25 52C8 52 6 30 24 28 24 12 48 6 58 20 66 8 92 12 92 30 110 30 112 52 94 52Z"/></svg></div>
+    <div class="px mascot m1" data-depth="26" style="left:200px;top:10px;width:150px"><div class="float"><span data-m="einstein"></span><span class="bubble">Predicting your best send time…</span></div></div>
+    <div class="px mascot m2" data-depth="40" style="left:10px;top:60px;width:125px"><div class="float"><span data-m="agent"></span><span class="bubble">Agent ready. How can I help?</span></div></div>
+    <div class="px mascot m3" data-depth="55" style="left:105px;top:200px;width:170px"><div class="float"><span data-m="codey"></span><span class="bubble">Hi! Writing some AMPscript 👋</span></div></div>
+  </div>
+
   <div class="wrap">
     <div class="eyebrow">Open to new engagements</div>
     <h1>Hi, I'm <em>Mital Kanjani</em></h1>
@@ -585,8 +656,8 @@
       <div class="stack-card"><div class="k">SFMC</div><h3>Email Studio</h3><p>Dynamic templates, content blocks, send classification management.</p></div>
       <div class="stack-card"><div class="k">SFMC</div><h3>CloudPages & Contact Builder</h3><p>Custom tools, forms, data extensions, and relationship data models.</p></div>
       <div class="stack-card"><div class="k">SFMC</div><h3>Mobile & Advertising Studio</h3><p>SMS, push, and paid audience sync into broader journeys.</p></div>
-      <div class="stack-card"><div class="k">SFMC</div><h3>Einstein Tools</h3><p>Hands-on with Send Time Optimization, subject line generation, and predictive scoring inside Marketing Cloud.</p></div>
-      <div class="stack-card"><div class="k">CODE</div><h3>AMPscript & SSJS</h3><p>Dynamic personalization logic and server-side scripting for edge cases.</p></div>
+      <div class="stack-card"><span class="card-mascot" data-m="einstein"></span><div class="k">SFMC</div><h3>Einstein Tools</h3><p>Hands-on with Send Time Optimization, subject line generation, and predictive scoring inside Marketing Cloud.</p></div>
+      <div class="stack-card"><span class="card-mascot" data-m="codey"></span><div class="k">CODE</div><h3>AMPscript & SSJS</h3><p>Dynamic personalization logic and server-side scripting for edge cases.</p></div>
       <div class="stack-card"><div class="k">CODE</div><h3>SQL, HTML/CSS, JS</h3><p>Query activities, responsive email builds, front-end interactivity.</p></div>
       <div class="stack-card"><div class="k">OPS</div><h3>QA & Integrations</h3><p>Litmus, BrowserStack, EOA testing; REST/SOAP APIs and Postman.</p></div>
       <div class="stack-card"><div class="k">SFMC</div><h3>Query Studio</h3><p>SQL query activities for segmentation and data extension management.</p></div>
@@ -615,7 +686,7 @@
         <h3>Marketing Cloud Intelligence</h3>
         <p>Cross-channel analytics and reporting, connecting SFMC data into unified dashboards.</p>
       </div>
-      <div class="learning-card">
+      <div class="learning-card"><span class="card-mascot" data-m="agent"></span>
         <div class="learning-tag"><span class="learning-dot"></span>In Progress</div>
         <h3>Prompt Builder</h3>
         <p>Prompt-driven AI content and personalization workflows built directly into Marketing Cloud.</p>
@@ -706,6 +777,7 @@
 <section id="contact">
   <div class="wrap">
     <div class="contact-box">
+      <div class="contact-mascots"><span data-m="codey"></span><span data-m="agent"></span><span data-m="einstein"></span></div>
       <h2>Let's build your next journey.</h2>
       <p>Looking for someone who can own Salesforce Marketing Cloud campaigns from strategy to deployment? I'd love to connect and discuss how I can help your team build scalable, customer-focused marketing experiences.</p>
 
@@ -739,7 +811,7 @@
 
 <footer>
 
-  <div class="wrap">© 2026 Mital Kanjani · Salesforce Marketing Cloud Specialist</div>
+  <div class="wrap">© 2026 Mital Kanjani · Salesforce Marketing Cloud Specialist<div class="foot-note">Mascot illustrations are original, Salesforce-inspired artwork. Not affiliated with or endorsed by Salesforce.</div></div>
 </footer>
 
 <script>
@@ -920,6 +992,79 @@ initSlider('testiTrack', 'testiDots', 'testiPrev', 'testiNext', 'testiSlider', '
     status.textContent = "Opening your email app — hit send there to reach me.";
     status.className = 'form-status success';
   });
+})();
+</script>
+<script>
+(function(){
+  var d=document, fine=matchMedia('(pointer:fine)').matches, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function eye(x,y,r,p,bg,pc){ return '<g class="eye"><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+bg+'"/><circle class="pupil" cx="'+x+'" cy="'+y+'" r="'+p+'" fill="'+pc+'"/></g>'; }
+  var M={
+    codey:'<svg viewBox="0 0 120 120"><circle cx="26" cy="30" r="14" fill="#8a5a3c"/><circle cx="94" cy="30" r="14" fill="#8a5a3c"/><circle cx="26" cy="30" r="7" fill="#d9a77e"/><circle cx="94" cy="30" r="7" fill="#d9a77e"/><rect x="28" y="88" width="64" height="30" rx="14" fill="#00A1E0"/><text x="60" y="108" text-anchor="middle" font-family="monospace" font-weight="700" font-size="15" fill="#fff">&lt;/&gt;</text><circle cx="60" cy="56" r="38" fill="#a8704a"/><ellipse cx="60" cy="70" rx="19" ry="14" fill="#e8c4a0"/><ellipse cx="60" cy="64" rx="6" ry="4.5" fill="#3b2415"/><path d="M52 75q8 6 16 0" stroke="#3b2415" stroke-width="2.5" fill="none" stroke-linecap="round"/>'+eye(45,48,8,4,'#fff','#1b1b2f')+eye(75,48,8,4,'#fff','#1b1b2f')+'</svg>',
+    einstein:'<svg viewBox="0 0 120 120"><g fill="#f4f6fb" stroke="#c9d4e6" stroke-width="1.5"><circle cx="22" cy="46" r="15"/><circle cx="34" cy="24" r="16"/><circle cx="60" cy="16" r="17"/><circle cx="86" cy="24" r="16"/><circle cx="98" cy="46" r="15"/></g><rect x="28" y="90" width="64" height="30" rx="14" fill="#fff" stroke="#c9d4e6" stroke-width="1.5"/><path d="M52 90l8 12 8-12" fill="#00A1E0"/><circle cx="60" cy="58" r="34" fill="#f6d2b0"/><path d="M38 44q9-6 17 0M65 44q9-6 17 0" stroke="#e9eef8" stroke-width="5" fill="none" stroke-linecap="round"/>'+eye(47,56,7,3.6,'#fff','#1b1b2f')+eye(73,56,7,3.6,'#fff','#1b1b2f')+'<path d="M42 74q9-9 18-3 9-6 18 3-9 8-18 3-9 5-18-3z" fill="#f4f6fb" stroke="#c9d4e6" stroke-width="1.5"/><path d="M52 82q8 5 16 0" stroke="#a5503a" stroke-width="2.2" fill="none" stroke-linecap="round"/><path class="twinkle" d="M102 10l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F2C94C"/></svg>',
+    agent:'<svg viewBox="0 0 120 120"><line x1="60" y1="22" x2="60" y2="10" stroke="#7fd8ff" stroke-width="3"/><circle cx="60" cy="8" r="5" fill="#F2C94C"/><rect x="5" y="52" width="10" height="24" rx="5" fill="#0a5f9e"/><rect x="105" y="52" width="10" height="24" rx="5" fill="#0a5f9e"/><rect x="36" y="94" width="48" height="22" rx="11" fill="#0a5f9e"/><circle cx="60" cy="105" r="5" fill="#7fd8ff"/><rect x="13" y="22" width="94" height="76" rx="30" fill="#0f86c8"/><rect x="23" y="33" width="74" height="54" rx="22" fill="#0B1120"/>'+eye(44,56,9,5,'#123a57','#5ee0ff')+eye(76,56,9,5,'#123a57','#5ee0ff')+'<path d="M50 72q10 8 20 0" stroke="#5ee0ff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="33" cy="70" r="4" fill="#ff8fb1" opacity=".6"/><circle cx="87" cy="70" r="4" fill="#ff8fb1" opacity=".6"/><path class="twinkle" d="M104 14l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F2C94C"/></svg>'
+  };
+  d.querySelectorAll('[data-m]').forEach(function(n){ n.innerHTML=M[n.getAttribute('data-m')]; });
+
+  // scroll: progress bar + active nav link
+  var bar=d.getElementById('progress'), secs=[].slice.call(d.querySelectorAll('section[id]')), links=[].slice.call(d.querySelectorAll('.navlinks a'));
+  function onScroll(){
+    var h=d.documentElement.scrollHeight-innerHeight; bar.style.transform='scaleX('+(h>0?scrollY/h:0)+')';
+    var cur=''; secs.forEach(function(x){ if(x.getBoundingClientRect().top<innerHeight*0.35) cur=x.id; });
+    links.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href')==='#'+cur); });
+  }
+  addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+  // scroll: reveal with stagger
+  var sel='.section-head,.about-lead,.about-body,.about-stats,.value-card,.lc-step,.case,.slider,.stack-card,.learning-card,.tl-item,.badge,.contact-box';
+  var els=[].slice.call(d.querySelectorAll(sel));
+  if(reduce||!('IntersectionObserver' in window)){ d.documentElement.classList.remove('js'); }
+  else {
+    var cnt=new Map();
+    els.forEach(function(el){ el.classList.add('reveal'); var p=el.parentNode, n=cnt.get(p)||0; cnt.set(p,n+1); el.style.transitionDelay=((n%6)*70)+'ms'; });
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(!e.isIntersecting) return;
+      var el=e.target; el.classList.add('in'); io.unobserve(el);
+      setTimeout(function(){ el.classList.remove('reveal','in'); el.style.transitionDelay=''; },1200);
+    }); },{threshold:0.12,rootMargin:'0px 0px -40px 0px'});
+    els.forEach(function(el){ io.observe(el); });
+
+    // count-up stats
+    var co=new IntersectionObserver(function(es){ es.forEach(function(e){ if(!e.isIntersecting) return; co.unobserve(e.target);
+      var t=e.target.textContent, n=parseInt(t,10), suf=t.replace(/[0-9]/g,''), t0=performance.now();
+      (function step(now){ var k=Math.min((now-t0)/1200,1); e.target.textContent=Math.round(n*(1-Math.pow(1-k,3)))+suf; if(k<1) requestAnimationFrame(step); })(t0);
+    }); },{threshold:0.6});
+    d.querySelectorAll('.about-stat .num').forEach(function(n){ co.observe(n); });
+  }
+
+  if(!fine||reduce) return;
+
+  // mouse: card tilt + spotlight
+  d.querySelectorAll('.value-card,.stack-card,.learning-card,.case,.lc-step').forEach(function(c){
+    c.classList.add('tilt');
+    c.addEventListener('mousemove',function(e){
+      var r=c.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top, m=r.width>600?0:3;
+      c.style.setProperty('--mx',x+'px'); c.style.setProperty('--my',y+'px');
+      c.style.transform='perspective(800px) rotateX('+((0.5-y/r.height)*m)+'deg) rotateY('+((x/r.width-0.5)*m)+'deg) translateY(-2px)';
+    });
+    c.addEventListener('mouseleave',function(){ c.style.transform=''; });
+  });
+
+  // mouse: glow follower, sparkle trail, parallax, eye tracking
+  var glow=d.getElementById('glow'), mx=innerWidth/2, my=innerHeight/2, gx=mx, gy=my, last=0;
+  var pxs=[].slice.call(d.querySelectorAll('.px')), eyes=[].slice.call(d.querySelectorAll('.eye'));
+  addEventListener('mousemove',function(e){
+    mx=e.clientX; my=e.clientY; glow.classList.add('on');
+  });
+  (function frame(){
+    gx+=(mx-gx)*0.12; gy+=(my-gy)*0.12; glow.style.transform='translate('+(gx-200)+'px,'+(gy-200)+'px)';
+    var nx=mx/innerWidth-0.5, ny=my/innerHeight-0.5;
+    pxs.forEach(function(el){ var k=+el.getAttribute('data-depth')*0.5; el.style.transform='translate('+(nx*k)+'px,'+(ny*k)+'px)'; });
+    eyes.forEach(function(g){
+      var r=g.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return;
+      var dx=mx-(r.left+r.width/2), dy=my-(r.top+r.height/2), a=Math.atan2(dy,dx), k=Math.min(Math.hypot(dx,dy)/60,1)*3;
+      g.querySelector('.pupil').setAttribute('transform','translate('+(Math.cos(a)*k)+' '+(Math.sin(a)*k)+')');
+    });
+    requestAnimationFrame(frame);
+  })();
 })();
 </script>
 </body>
